@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>au・UQ mobile 基礎知識 学習アプリ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans JP & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            au: {
+              DEFAULT: '#EA5504',
+              light: '#FFF3EC',
+              dark: '#C94400'
+            },
+            uq: {
+              blue: '#009FE8',
+              pink: '#E4007F',
+              light: '#EBF8FF',
+              pinklight: '#FDF2F8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      background-color: #F3F4F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スマホライクなコンテナ */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #F8FAFC;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.08);
+      position: relative;
+      padding-bottom: 84px; /* 下部ナビ分の余白 */
+    }
+    /* 単語カードの3Dフリップアニメーション */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.85, 0.4, 1.275);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* スムーズなスクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* アコーディオンアニメーション */
+    .chapter-content {
+      transition: max-height 0.3s ease-out, opacity 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <div class="app-container">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-au via-uq-pink to-uq-blue flex items-center justify-center text-white shadow-sm">
+          <i class="fa-solid fa-graduation-cap text-sm"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-black tracking-tight text-slate-900 leading-tight">au・UQ mobile 基礎学習</h1>
+          <p class="text-[11px] font-medium text-slate-500">新人スタッフ向け｜スキマ時間アプリ</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-au-light text-au border border-au/20">au</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-uq-light text-uq-blue border border-uq-blue/20">UQ</span>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main id="main-content" class="px-4 py-4 space-y-4">
+      <!-- JavaScriptで各タブの画面をレンダリング -->
+    </main>
+
+    <!-- 確認・通知用トースト（alertの代わり） -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition-all duration-300 opacity-0 pointer-events-none whitespace-nowrap">
+      メッセージ
+    </div>
+
+    <!-- 下部固定ナビゲーション -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all w-1/4">
+        <i class="fa-solid fa-house text-lg mb-0.5"></i>
+        <span class="text-[11px] font-bold">ホーム</span>
+      </button>
+      <button onclick="switchTab('textbook')" id="nav-textbook" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all w-1/4">
+        <i class="fa-solid fa-book-open text-lg mb-0.5"></i>
+        <span class="text-[11px] font-bold">教科書</span>
+      </button>
+      <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all w-1/4">
+        <i class="fa-solid fa-clone text-lg mb-0.5"></i>
+        <span class="text-[11px] font-bold">単語カード</span>
+      </button>
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all w-1/4">
+        <i class="fa-solid fa-circle-question text-lg mb-0.5"></i>
+        <span class="text-[11px] font-bold">クイズ</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ==========================================
+    // データ定義（全8章の教科書・単語カード・クイズ）
+    // ==========================================
+
+    const CHAPTERS = [
+      {
+        id: 1,
+        title: "au・UQの基本",
+        priority: "最優先",
+        badgeClass: "bg-red-100 text-red-700 border-red-200",
+        brand: "common",
+        summary: "同じKDDIの回線を使う2ブランド。強みと注意点を比較！",
+        html: `
+          <div class="space-y-3 text-sm leading-relaxed">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <p class="font-bold text-slate-900"><i class="fa-solid fa-tower-cell text-au mr-1.5"></i>大前提</p>
+              <p class="mt-1 text-slate-700">auとUQ mobileはどちらも<strong>KDDIの通信ブランド</strong>。<strong>同じ通信ネットワーク</strong>を利用しています。</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="p-3 rounded-xl bg-au-light border border-au/25">
+                <h4 class="font-black text-au flex items-center gap-1.5 mb-1.5">
+                  <span class="px-2 py-0.5 bg-au text-white text-[10px] rounded-md">au</span>を選ぶ理由
+                </h4>
+                <ul class="space-y-1 text-slate-700 text-xs list-disc list-inside">
+                  <li><strong>データ無制限プラン</strong>がある</li>
+                  <li>iPhoneやGalaxy Sシリーズなど<strong>高性能機種</strong>が豊富</li>
+                  <li><strong>家族間通話無料</strong></li>
+                </ul>
+                <p class="mt-2 text-[11px] font-bold text-red-600 bg-white/80 px-2 py-1 rounded-lg">
+                  <i class="fa-solid fa-triangle-exclamation mr-1"></i>注意：UQより基本料金が高い
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-uq-light border border-uq-blue/25">
+                <h4 class="font-black text-uq-blue flex items-center gap-1.5 mb-1.5">
+                  <span class="px-2 py-0.5 bg-uq-blue text-white text-[10px] rounded-md">UQ</span>を選ぶ理由
+                </h4>
+                <ul class="space-y-1 text-slate-700 text-xs list-disc list-inside">
+                  <li><strong>基本料金が安い</strong></li>
+                  <li><strong>auでんきだけ</strong>でも割引対象になり得る</li>
+                  <li>動作確認済みの<strong>持ち込み端末</strong>も利用可能</li>
+                </ul>
+                <p class="mt-2 text-[11px] font-bold text-red-600 bg-white/80 px-2 py-1 rounded-lg">
+                  <i class="fa-solid fa-triangle-exclamation mr-1"></i>注意：auより取扱機種が少ない
+                </p>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+              <p class="font-bold text-amber-800"><i class="fa-solid fa-star text-amber-500 mr-1"></i>共通の強み</p>
+              <p class="mt-1 text-amber-900">対象インターネット会社が多く<strong>セット割</strong>が使える。乗り換え時の<strong>端末割引特典</strong>もある。</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        title: "UQの料金プラン",
+        priority: "最優先",
+        badgeClass: "bg-red-100 text-red-700 border-red-200",
+        brand: "uq",
+        summary: "主力の2プラン＋くりこし可＋親子応援割をマスター！",
+        html: `
+          <div class="space-y-3 text-sm leading-relaxed">
+            <p class="text-xs font-bold text-uq-blue bg-uq-light px-3 py-2 rounded-xl border border-uq-blue/20">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i>余ったデータは<strong>翌月までくりこし可能</strong>！
+            </p>
+
+            <div class="p-3 rounded-xl bg-white border-2 border-uq-pink/30 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="font-black text-uq-pink">コミコミプランバリュー</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 bg-uq-pinklight text-uq-pink rounded-full">条件なし同一料金</span>
+              </div>
+              <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                <li><strong>35GB</strong> ／ <strong>1回10分以内の通話無料</strong> ／ <strong>Pontaパス無料</strong></li>
+                <li>自宅ネットがない・他社利用・電気変更不可の人向け</li>
+                <li>初加入は<strong>最大13か月660円割引</strong></li>
+                <li class="text-slate-600">※14か月目以降は<strong>au PAYゴールドカード払い</strong>で継続する条件があるとのメモ</li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border-2 border-uq-blue/30 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="font-black text-uq-blue">トクトクプラン2</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 bg-uq-light text-uq-blue rounded-full">2段階制</span>
+              </div>
+              <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                <li><strong>5GBまで ／ 5GB超〜30GB</strong>の2段階制</li>
+                <li>通話：<strong>30秒22円</strong>（通話オプションあり）</li>
+                <li>最安値には<strong>「自宅セット割」＋「au PAYカード払い」</strong>が必要</li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-pink-50 border border-pink-200">
+              <h4 class="font-black text-pink-700 text-xs mb-1.5">
+                <i class="fa-solid fa-children mr-1"></i>UQ親子応援割 <span class="ml-1 px-1.5 py-0.5 bg-pink-200 text-pink-800 rounded text-[10px]">次に重要</span>
+              </h4>
+              <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                <li>対象：<strong>5〜18歳の子どもと家族</strong></li>
+                <li>内容：対象2プランで<strong>翌月から12か月間 1,100円引き</strong></li>
+                <li>コミコミプランバリュー：<strong>300GB付与</strong>（有効期限3年、<strong>プラン変更で消滅</strong>）</li>
+                <li>トクトクプラン2：<strong>5GB未満の区分に割引なし</strong></li>
+                <li>注意：対象の子どもの回線解約で家族分も終了（終了時期要確認）</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: "auの料金プラン",
+        priority: "最優先",
+        badgeClass: "bg-red-100 text-red-700 border-red-200",
+        brand: "au",
+        summary: "無制限の2プランを最優先で！年齢別プランも整理。",
+        html: `
+          <div class="space-y-3 text-sm leading-relaxed">
+            <div class="p-2.5 bg-slate-100 rounded-xl text-xs text-slate-700">
+              <strong>通常通話：30秒22円</strong> ／ オプション：5分かけ放題・24時間かけ放題<br>
+              <span class="text-red-600 font-bold">※auはデータくりこしなし</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border-2 border-au/30 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="font-black text-au">バリューリンク</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 bg-red-100 text-red-700 rounded-full">最優先</span>
+              </div>
+              <p class="text-xs text-slate-700"><strong>データ無制限</strong> ／ Pontaパスなど無料特典あり。大容量利用者向け。</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border-2 border-amber-400/50 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="font-black text-amber-700">マネ活2</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 bg-red-100 text-red-700 rounded-full">最優先</span>
+              </div>
+              <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                <li>基本内容は<strong>バリューリンクと同じ</strong></li>
+                <li><strong>au PAYゴールドカード</strong>でポイントを貯めやすい</li>
+                <li>割引は<strong>スマートバリューのみ</strong>（新規加入で1年間割引とのメモ）</li>
+              </ul>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between">
+                  <h5 class="font-bold text-slate-800 text-xs">シニアバリュー</h5>
+                  <span class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">次に重要</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">60歳以上 ／ <strong>5GB</strong> ／ 5分通話付き。少量利用者向け。</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between">
+                  <h5 class="font-bold text-slate-800 text-xs">U18バリュー</h5>
+                  <span class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">次に重要</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">5〜18歳 ／ 3GBまで・3GB超〜20GBの2段階制。<br>キャンペーンで低容量側が<strong>10GBまで増量中</strong>とのメモ。</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between">
+                  <h5 class="font-bold text-slate-800 text-xs">U12バリュー</h5>
+                  <span class="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded font-bold">優先度低</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">5〜12歳 ／ 常時低速 ／ 見守りアプリ無料。最安値には家族の無制限プラン利用が必要。</p>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between">
+                  <h5 class="font-bold text-slate-800 text-xs">スマホミニプラン＋</h5>
+                  <span class="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded font-bold">優先度低</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">1GB・3GB・5GBの3段階制。<strong>3GB以上ではバリューリンクの方が安い場合あり</strong>。</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        title: "セット割・支払い割",
+        priority: "最優先",
+        badgeClass: "bg-red-100 text-red-700 border-red-200",
+        brand: "common",
+        summary: "毎月の料金が大きく変わる割引額と併用条件！",
+        html: `
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
+              <h4 class="font-black text-slate-900 text-sm">auスマートバリュー／UQ自宅セット割（ネット）</h4>
+              <p class="text-au font-black text-base mt-1">最大 1,210円 割引</p>
+              <ul class="mt-1.5 space-y-1 text-slate-700 list-disc list-inside">
+                <li>指定インターネット会社の利用が条件</li>
+                <li>ネット＋固定電話（または指定のWi-Fiパック等）が必要なケースあり</li>
+                <li>ケーブルテレビは固定電話＋テレビ等の組み合わせもあり</li>
+                <li><strong>必ずauのシステムで対象確認</strong>を行う</li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-uq-light border border-uq-blue/30">
+              <h4 class="font-black text-uq-blue text-sm">UQ自宅セット割（でんき）</h4>
+              <p class="text-uq-blue font-black text-base mt-1">最大 1,100円 割引</p>
+              <ul class="mt-1.5 space-y-1 text-slate-700 list-disc list-inside">
+                <li>auでんき利用が条件（<strong>UQのみ</strong>）</li>
+                <li class="text-red-600 font-bold">ネットコースと併用不可</li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <h4 class="font-black text-amber-900 text-sm">au PAYカードお支払い割</h4>
+              <p class="text-amber-700 font-black text-base mt-1">最大 220円 割引</p>
+              <p class="mt-1 text-slate-700">au・UQの支払いを対象カード（au PAYカード）に設定で適用。</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        title: "スマホの購入プログラム",
+        priority: "最優先",
+        badgeClass: "bg-red-100 text-red-700 border-red-200",
+        brand: "common",
+        summary: "「月々2円」の仕組みと返却時の22,000円に注意！",
+        html: `
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div class="p-3 rounded-xl bg-white border-2 border-red-200 shadow-sm">
+              <h4 class="font-black text-slate-900 text-sm">スマホトクするプログラム＋</h4>
+              <ul class="mt-1.5 space-y-1.5 text-slate-700 list-disc list-inside">
+                <li>約2年後の端末返却で分割負担を軽減</li>
+                <li class="text-red-600 font-bold">返却時22,000円の回収費用が発生する場合あり</li>
+                <li>指定機種への変更で免除される条件があるとのメモ</li>
+                <li>他社乗り換え時の扱いに注意</li>
+                <li class="text-uq-blue font-bold">※現在のUQ販売機種は回収費用が発生しないとのメモ</li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-black text-slate-800 text-sm">従来のスマホトクするプログラム</h4>
+              <ul class="mt-1.5 space-y-1 text-slate-700 list-disc list-inside">
+                <li>通常返却で<strong>22,000円の回収費用なし</strong></li>
+                <li>いずれも<strong>破損時は追加費用が発生</strong>する場合あり</li>
+                <li>乗り換え時の<strong>「月々2円」</strong>などの表示は返却型購入方式に関連</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        title: "インターネット会社",
+        priority: "概要",
+        badgeClass: "bg-slate-200 text-slate-700 border-slate-300",
+        brand: "common",
+        summary: "au関連の固定回線と他社回線からの乗り換え提案。",
+        html: `
+          <div class="space-y-2.5 text-xs leading-relaxed">
+            <div class="p-3 rounded-xl bg-au-light border border-au/25">
+              <h4 class="font-bold text-au mb-1"><i class="fa-solid fa-wifi mr-1"></i>au関連（セット割対象）</h4>
+              <p class="text-slate-800">auひかりプラス ／ eo光 ／ ケーブルテレビ ／ BIGLOBE光<span class="text-red-600 font-bold">（※現在受付なしとのメモ）</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-arrows-left-right mr-1"></i>他社固定回線</h4>
+              <p class="text-slate-700">ソフトバンク光 ／ ドコモ光<br>→ 接客では<strong>「auひかりプラス」への変更を提案</strong></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-house-signal mr-1"></i>他社ホームルーター</h4>
+              <p class="text-slate-700">ドコモ home 5G ／ ソフトバンクAir</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        title: "オプション",
+        priority: "概要",
+        badgeClass: "bg-slate-200 text-slate-700 border-slate-300",
+        brand: "common",
+        summary: "故障サポートは加入タイミングが超重要！",
+        html: `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs leading-relaxed">
+            <h4 class="font-black text-slate-900 text-sm mb-1.5"><i class="fa-solid fa-shield-halved text-uq-blue mr-1.5"></i>故障サポート</h4>
+            <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+              <li><strong>破損・紛失時</strong>に交換端末を送付するサービス</li>
+              <li class="text-red-600 font-bold">機種購入時のみ加入可能（後から入れない！）</li>
+              <li>新規購入より安価になる場合がある</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 8,
+        title: "au PAYカード",
+        priority: "次に重要",
+        badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+        brand: "au",
+        summary: "年会費とマネ活2・コミコミプランとの関連をチェック。",
+        html: `
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-300">
+              <p class="font-black text-amber-900 text-sm"><i class="fa-solid fa-crown mr-1"></i>ゴールドカード</p>
+              <p class="text-amber-800 font-black text-base mt-1">年会費 11,000円</p>
+              <p class="text-slate-700 mt-1.5">マネ活2などの特典条件と関連。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-black text-slate-800 text-sm"><i class="fa-regular fa-credit-card mr-1"></i>レギュラーカード</p>
+              <p class="text-slate-800 font-black text-base mt-1">年会費 0円</p>
+              <p class="text-slate-600 mt-1.5">お支払い割（最大220円引）の対象。</p>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const FLASHCARDS = [
+      { id: 1, category: "最優先", q: "auとUQ mobileの通信ネットワーク（回線）は同じ？", a: "はい、同じKDDIの通信ネットワークを利用しています。" },
+      { id: 2, category: "最優先", q: "auとUQ、余ったデータを翌月に「くりこし」できるのはどっち？", a: "UQ mobileのみ可能です（auはくりこしなし）。" },
+      { id: 3, category: "料金プラン", q: "UQ「コミコミプランバリュー」のデータ容量と通話特典は？", a: "35GB ／ 1回10分以内の通話無料（＋Pontaパス無料）。" },
+      { id: 4, category: "料金プラン", q: "UQ「トクトクプラン2」で最安値にするための2つの条件は？", a: "「自宅セット割」＋「au PAYカードお支払い割」。" },
+      { id: 5, category: "料金プラン", q: "UQ親子応援割でコミコミプランバリューに付与される300GBが消滅する条件は？", a: "有効期限（3年）切れ、または「プラン変更」をした時。" },
+      { id: 6, category: "料金プラン", q: "UQ親子応援割でトクトクプラン2の場合、割引が適用されないデータ区分は？", a: "5GB未満の区分（割引なし）。" },
+      { id: 7, category: "最優先", q: "au「バリューリンク」と「マネ活2」の大きな違いは？", a: "マネ活2はau PAYゴールドカードでポイントが貯まりやすく、割引はスマートバリューのみ。" },
+      { id: 8, category: "料金プラン", q: "au「シニアバリュー」の対象年齢・データ容量・通話特典は？", a: "60歳以上 ／ 5GB ／ 5分通話付き。" },
+      { id: 9, category: "料金プラン", q: "au「スマホミニプラン＋」で3GB以上使う場合の注意点は？", a: "バリューリンク（無制限）の方が安い場合がある。" },
+      { id: 10, category: "割引・返却", q: "スマートバリュー／UQ自宅セット割（ネット）の最大割引額は？", a: "最大 1,210円 割引。" },
+      { id: 11, category: "割引・返却", q: "UQ自宅セット割（でんき）の最大割引額と併用条件は？", a: "最大 1,100円 割引。UQのみ対象で、ネットコースとの併用は不可。" },
+      { id: 12, category: "割引・返却", q: "au PAYカードお支払い割の最大割引額は？", a: "最大 220円 割引。" },
+      { id: 13, category: "最優先", q: "スマホトクするプログラム＋で返却時に発生する場合がある回収費用は？", a: "22,000円（※指定機種への変更で免除条件あり／現在のUQ販売機種は発生しないとのメモ）。" },
+      { id: 14, category: "割引・返却", q: "他社の「ドコモ光」「ソフトバンク光」を使っているお客さまへの提案先は？", a: "auひかりプラスへの変更を提案。" },
+      { id: 15, category: "割引・返却", q: "オプション「故障サポート」に加入できるタイミングはいつ？", a: "機種購入時のみ（後から加入不可）。" },
+      { id: 16, category: "割引・返却", q: "au PAYゴールドカードとレギュラーカードの年会費はそれぞれいくら？", a: "ゴールド：11,000円 ／ レギュラー：0円。" }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        q: "auとUQ mobileの共通点として正しいものはどれ？",
+        options: ["どちらもKDDIの通信ブランドで同じネットワークを利用", "どちらも家族間通話が完全無料", "どちらもデータくりこしが可能", "どちらもiPhoneやGalaxy Sシリーズの取扱数が同じ"],
+        answer: 0,
+        exp: "auとUQは同じKDDIのネットワークを利用します。家族間通話無料や高性能機種の豊富さはau、くりこしや安さはUQの強みです。"
+      },
+      {
+        id: 2,
+        q: "UQ「コミコミプランバリュー」に含まれる内容はどれ？",
+        options: ["30GB＋5分通話無料", "35GB＋1回10分以内の通話無料＋Pontaパス無料", "50GB＋24時間かけ放題", "20GB＋auでんきセット割必須"],
+        answer: 1,
+        exp: "コミコミプランバリューは「35GB・1回10分以内の通話無料・Pontaパス無料」で、条件なしで同一料金です。"
+      },
+      {
+        id: 3,
+        q: "UQ「トクトクプラン2」で最安値にするための条件は？",
+        options: ["自宅セット割のみ", "au PAYゴールドカード払いのみ", "自宅セット割＋au PAYカード払い", "家族3回線以上の契約"],
+        answer: 2,
+        exp: "トクトクプラン2（5GBまで／5GB超〜30GB）の最安値には「自宅セット割」と「au PAYカード払い」が必要です。"
+      },
+      {
+        id: 4,
+        q: "UQ親子応援割でコミコミプランバリューを契約した時の特典（300GB）について正しい説明は？",
+        options: ["有効期限は無期限", "プラン変更しても引き継がれる", "有効期限は3年で、プラン変更すると消滅する", "家族全員に300GBずつ毎月付与される"],
+        answer: 2,
+        exp: "300GB付与の有効期限は3年間で、プラン変更を行うと消滅してしまう点に注意が必要です。"
+      },
+      {
+        id: 5,
+        q: "au「マネ活2」の特徴として正しいものは？",
+        options: ["データ容量は30GB上限", "割引はスマートバリューのみ適用", "データくりこしが可能", "au PAYレギュラーカードでもゴールドと同等の特典"],
+        answer: 1,
+        exp: "マネ活2はバリューリンクと基本同じ無制限プランで、au PAYゴールドカードでポイントが貯まりやすく、割引はスマートバリューのみです。"
+      },
+      {
+        id: 6,
+        q: "auの料金プランで「データくりこし」が可能なプランはどれ？",
+        options: ["シニアバリュー", "U18バリュー", "スマホミニプラン＋", "auはどのプランもくりこし不可"],
+        answer: 3,
+        exp: "余ったデータを翌月にくりこしできるのはUQ mobileです。auはデータくりこしがありません。"
+      },
+      {
+        id: 7,
+        q: "スマートバリュー／UQ自宅セット割（ネット）の最大割引額は？",
+        options: ["最大220円", "最大550円", "最大1,100円", "最大1,210円"],
+        answer: 3,
+        exp: "ネットコースは最大1,210円割引、でんきコース（UQのみ）は最大1,100円割引、au PAYカードお支払い割は最大220円割引です。"
+      },
+      {
+        id: 8,
+        q: "UQ自宅セット割（でんき）について正しい記述は？",
+        options: ["auでも利用できる", "ネットコースと併用できる", "最大1,100円割引で、ネットコースとは併用不可", "auでんき以外の新電力でも対象"],
+        answer: 2,
+        exp: "自宅セット割（でんき）はUQのみの割引で最大1,100円引き。ネットコースとの併用はできません。"
+      },
+      {
+        id: 9,
+        q: "au PAYカードお支払い割の最大割引額は？",
+        options: ["最大110円", "最大220円", "最大550円", "最大1,100円"],
+        answer: 1,
+        exp: "au・UQの支払いをau PAYカードに設定すると最大220円割引になります。"
+      },
+      {
+        id: 10,
+        q: "「スマホトクするプログラム＋」で返却時に発生する場合がある回収費用は？",
+        options: ["3,300円", "11,000円", "22,000円", "33,000円"],
+        answer: 2,
+        exp: "返却時22,000円の回収費用が発生する場合があり、指定機種への変更で免除される条件があるとのメモです。"
+      },
+      {
+        id: 11,
+        q: "「月々2円」といった乗り換え時のスマホ表示は何に関連している？",
+        options: ["故障サポートの月額料金", "返却型購入方式（スマホトクするプログラム等）", "通話オプション料金", "データくりこし手数料"],
+        answer: 1,
+        exp: "約2年後の返却で分割負担を軽減する返却型購入方式に関連しています。"
+      },
+      {
+        id: 12,
+        q: "他社固定回線（ドコモ光・ソフトバンク光）を利用中のお客さまへの接客提案先は？",
+        options: ["BIGLOBE光", "ドコモ home 5G", "auひかりプラス", "ソフトバンクAir"],
+        answer: 2,
+        exp: "接客では「auひかりプラス」への変更を提案します。（BIGLOBE光は現在受付なしとのメモ）"
+      },
+      {
+        id: 13,
+        q: "オプション「故障サポート」に加入できるタイミングは？",
+        options: ["機種購入時のみ", "購入から1か月以内", "故障してからでも加入可能", "いつでもMy auから加入可能"],
+        answer: 0,
+        exp: "故障サポートは機種購入時のみ加入可能です。"
+      },
+      {
+        id: 14,
+        q: "au PAYゴールドカードの年会費はいくら？",
+        options: ["0円", "5,500円", "11,000円", "22,000円"],
+        answer: 2,
+        exp: "ゴールドカードは年会費11,000円、レギュラーカードは年会費0円です。"
+      },
+      {
+        id: 15,
+        q: "au「シニアバリュー」の対象年齢とデータ容量は？",
+        options: ["55歳以上／3GB", "60歳以上／5GB", "65歳以上／10GB", "70歳以上／1GB"],
+        answer: 1,
+        exp: "シニアバリューは60歳以上／5GB／5分通話付きの少量利用者向けプランです。"
+      }
+    ];
+
+    // ==========================================
+    // アプリ状態管理（localStorage連携）
+    // ==========================================
+    const STORAGE_KEY = 'au_uq_study_app_v1';
+    let state = {
+      currentTab: 'home',
+      readChapters: [],       // 読了した章IDの配列
+      memorizedCards: [],     // 覚えたカードIDの配列
+      bestQuizScore: null,    // クイズの最高正答率(%)
+      bestQuizCount: 0,       // クイズの最高正解数
+      bestQuizTotal: 10,
+      // 画面一時状態
+      openChapterId: 1,
+      cardFilter: 'すべて',
+      cardIndex: 0,
+      cardFlipped: false,
+      quizQuestions: [],
+      quizIndex: 0,
+      quizCorrect: 0,
+      quizWrongList: [],
+      quizAnswered: false,
+      quizSelectedOption: null,
+      quizMode: 'random10',   // 'random10' | 'all' | 'review'
+      quizFinished: false
+    };
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.readChapters = Array.isArray(parsed.readChapters) ? parsed.readChapters : [];
+          state.memorizedCards = Array.isArray(parsed.memorizedCards) ? parsed.memorizedCards : [];
+          if (typeof parsed.bestQuizScore === 'number') state.bestQuizScore = parsed.bestQuizScore;
+          if (typeof parsed.bestQuizCount === 'number') state.bestQuizCount = parsed.bestQuizCount;
+          if (typeof parsed.bestQuizTotal === 'number') state.bestQuizTotal = parsed.bestQuizTotal;
+        }
+      } catch (e) {
+        console.warn('進捗読み込みに失敗しました:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          readChapters: state.readChapters,
+          memorizedCards: state.memorizedCards,
+          bestQuizScore: state.bestQuizScore,
+          bestQuizCount: state.bestQuizCount,
+          bestQuizTotal: state.bestQuizTotal
+        }));
+      } catch (e) {
+        console.warn('進捗保存に失敗しました:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
+
+    // ==========================================
+    // ナビゲーション制御
+    // ==========================================
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-au', 'bg-au-light');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById('nav-' + tab);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.classList.add('text-au', 'bg-au-light');
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      if (state.currentTab === 'home') {
+        main.innerHTML = renderHome();
+      } else if (state.currentTab === 'textbook') {
+        main.innerHTML = renderTextbook();
+      } else if (state.currentTab === 'flashcards') {
+        main.innerHTML = renderFlashcards();
+      } else if (state.currentTab === 'quiz') {
+        main.innerHTML = renderQuiz();
+      }
+    }
+
+    // ==========================================
+    // 1. ホーム画面
+    // ==========================================
+    function renderHome() {
+      const chPercent = Math.round((state.readChapters.length / CHAPTERS.length) * 100);
+      const cardPercent = Math.round((state.memorizedCards.length / FLASHCARDS.length) * 100);
+      const quizDisplay = state.bestQuizScore !== null ? `${state.bestQuizScore}%` : '未挑戦';
+
+      return `
+        <!-- 注意書きバナー -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+          <i class="fa-solid fa-circle-exclamation text-amber-500 mt-0.5 text-sm"></i>
+          <p class="text-[11px] leading-relaxed text-amber-900 font-medium">
+            ※料金・割引・キャンペーン・返却費用などは提供メモに基づく内容（未検証）。接客・配布前に公式条件と最新情報を必ず確認してください。
+          </p>
+        </div>
+
+        <!-- ウェルカムカード -->
+        <div class="rounded-2xl p-4 text-white bg-gradient-to-br from-au via-[#F26A21] to-uq-pink shadow-md relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/15"></div>
+          <div class="relative z-10">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/25 text-[10px] font-bold mb-2">
+              スキマ時間でマスター！
+            </span>
+            <h2 class="text-lg font-black leading-snug">au・UQ mobile<br>基礎知識チェック</h2>
+            <p class="text-xs text-white/90 mt-1">電車や休憩中にサクッと覚えて、自信を持って接客デビューしよう！</p>
+          </div>
+        </div>
+
+        <!-- 学習進捗サマリー -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-line text-uq-blue"></i>あなたの学習進捗
+            </h3>
+            <span class="text-[11px] font-bold text-slate-400">自動保存</span>
+          </div>
+
+          <!-- 教科書進捗 -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">教科書 読了</span>
+              <span class="text-au">${state.readChapters.length} / ${CHAPTERS.length} 章 (${chPercent}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-au to-amber-400 rounded-full transition-all duration-500" style="width: ${chPercent}%"></div>
+            </div>
+          </div>
+
+          <!-- 単語カード進捗 -->
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">単語カード 暗記</span>
+              <span class="text-uq-blue">${state.memorizedCards.length} / ${FLASHCARDS.length} 枚 (${cardPercent}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-uq-blue to-cyan-400 rounded-full transition-all duration-500" style="width: ${cardPercent}%"></div>
+            </div>
+          </div>
+
+          <!-- クイズ最高スコア -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-700">確認クイズ 最高スコア</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-black ${state.bestQuizScore !== null ? 'bg-uq-pinklight text-uq-pink' : 'bg-slate-100 text-slate-500'}">
+              ${quizDisplay}
+            </span>
+          </div>
+        </div>
+
+        <!-- クイックスタートボタン -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold text-slate-500 px-1">クイックスタート</h3>
+          <button onclick="state.openChapterId=1; switchTab('textbook')" class="w-full flex items-center justify-between bg-white hover:bg-au-light p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition-all">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-au-light text-au flex items-center justify-center text-lg">
+                <i class="fa-solid fa-book-open"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-black text-slate-900">第1章から読む</p>
+                <p class="text-[11px] text-slate-500">全8章を分かりやすく整理</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-300"></i>
+          </button>
+
+          <button onclick="switchTab('flashcards')" class="w-full flex items-center justify-between bg-white hover:bg-uq-light p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition-all">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-uq-light text-uq-blue flex items-center justify-center text-lg">
+                <i class="fa-solid fa-clone"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-black text-slate-900">単語カードで暗記</p>
+                <p class="text-[11px] text-slate-500">タップで裏返る重要${FLASHCARDS.length}枚</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-300"></i>
+          </button>
+
+          <button onclick="startQuiz('random10')" class="w-full flex items-center justify-between bg-white hover:bg-uq-pinklight p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition-all">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-uq-pinklight text-uq-pink flex items-center justify-center text-lg">
+                <i class="fa-solid fa-circle-question"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-sm font-black text-slate-900">確認クイズに挑戦</p>
+                <p class="text-[11px] text-slate-500">4択10問ランダムで実力テスト</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-300"></i>
+          </button>
+        </div>
+
+        <!-- 学習の優先順位ガイド -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-bullseye text-red-500"></i>学習の優先順位
+          </h3>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-start gap-2">
+              <span class="shrink-0 px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[10px] border border-red-200">最優先</span>
+              <span class="text-slate-700">auとUQの違い ／ UQの2プラン ／ auのバリューリンク・マネ活2 ／ セット割 ／ 端末返却プログラム</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px] border border-amber-200">次に重要</span>
+              <span class="text-slate-700">年齢別プラン ／ 親子応援割 ／ au PAYカード</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">概要</span>
+              <span class="text-slate-600">その他のプラン・ネット会社・オプションは概要から覚える</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 2. 教科書画面
+    // ==========================================
+    function renderTextbook() {
+      const chaptersHtml = CHAPTERS.map(ch => {
+        const isOpen = state.openChapterId === ch.id;
+        const isRead = state.readChapters.includes(ch.id);
+
+        return `
+          <div class="bg-white rounded-2xl border ${isRead ? 'border-emerald-300' : 'border-slate-200'} shadow-sm overflow-hidden">
+            <button onclick="toggleChapter(${ch.id})" class="w-full p-3.5 flex items-center justify-between text-left active:bg-slate-50 transition-colors">
+              <div class="flex items-start gap-2.5 pr-2">
+                <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${isRead ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-700'}">
+                  ${isRead ? '<i class="fa-solid fa-check"></i>' : ch.id}
+                </span>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-black text-slate-900">第${ch.id}章 ${ch.title}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${ch.badgeClass}">${ch.priority}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${ch.summary}</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-3.5 pb-4 pt-1 border-t border-slate-100 space-y-3">
+                ${ch.html}
+                <button onclick="toggleChapterRead(${ch.id})" class="w-full py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${isRead ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-900 text-white shadow-sm'}">
+                  <i class="fa-solid ${isRead ? 'fa-circle-check' : 'fa-check'}"></i>
+                  ${isRead ? '完了済み（タップで未完了に戻す）' : 'この章を完了にする'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-slate-900">教科書（全8章）</h2>
+          <span class="text-xs font-bold text-slate-500">読了: ${state.readChapters.length}/${CHAPTERS.length}</span>
+        </div>
+        <div class="space-y-2.5">
+          ${chaptersHtml}
+        </div>
+      `;
+    }
+
+    function toggleChapter(id) {
+      state.openChapterId = state.openChapterId === id ? null : id;
+      render();
+    }
+
+    function toggleChapterRead(id) {
+      if (state.readChapters.includes(id)) {
+        state.readChapters = state.readChapters.filter(x => x !== id);
+        showToast(`第${id}章を未完了に戻しました`);
+      } else {
+        state.readChapters.push(id);
+        showToast(`第${id}章を完了にしました！`);
+      }
+      saveProgress();
+      render();
+    }
+
+    // ==========================================
+    // 3. 単語カード画面
+    // ==========================================
+    function getFilteredCards() {
+      if (state.cardFilter === 'すべて') return FLASHCARDS;
+      return FLASHCARDS.filter(c => c.category === state.cardFilter);
+    }
+
+    function renderFlashcards() {
+      const filters = ['すべて', '最優先', '料金プラン', '割引・返却'];
+      const list = getFilteredCards();
+      if (state.cardIndex >= list.length) state.cardIndex = 0;
+      const card = list[state.cardIndex];
+      const isMemorized = state.memorizedCards.includes(card.id);
+
+      const filterBtns = filters.map(f => `
+        <button onclick="setCardFilter('${f}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${state.cardFilter === f ? 'bg-uq-blue text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+          ${f}
+        </button>
+      `).join('');
+
+      return `
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-slate-900">単語カード</h2>
+          <span class="text-xs font-bold text-uq-blue">覚えた: ${state.memorizedCards.length}/${FLASHCARDS.length}</span>
+        </div>
+
+        <!-- カテゴリ絞り込み -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${filterBtns}
+        </div>
+
+        <!-- 枚数インジケーター -->
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+          <span>${state.cardIndex + 1} / ${list.length} 枚目</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]">${card.category}</span>
+        </div>
+
+        <!-- フリップカード -->
+        <div class="perspective-1000 w-full h-64 cursor-pointer" onclick="flipCard()">
+          <div class="relative w-full h-full transform-style-3d ${state.cardFlipped ? 'rotate-y-180' : ''}">
+            <!-- 表面（問題） -->
+            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 flex flex-col items-center justify-center text-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-au-light text-au text-[10px] font-bold mb-3">Q. 問題（タップで答え）</span>
+              <p class="text-base font-black text-slate-900 leading-relaxed">${card.q}</p>
+              ${isMemorized ? '<span class="mt-4 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>覚えた済み</span>' : ''}
+            </div>
+            <!-- 裏面（答え） -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-uq-light to-white rounded-3xl border-2 border-uq-blue/40 shadow-md p-6 flex flex-col items-center justify-center text-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-uq-blue text-white text-[10px] font-bold mb-3">A. 答え</span>
+              <p class="text-sm font-bold text-slate-800 leading-relaxed">${card.a}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="markCard(false)" class="py-3 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm">
+            <i class="fa-solid fa-rotate-left text-slate-400"></i>もう一度
+          </button>
+          <button onclick="markCard(true)" class="py-3 rounded-2xl bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm">
+            <i class="fa-solid fa-check"></i>覚えた！
+          </button>
+        </div>
+
+        <!-- 前後移動 -->
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="moveCard(-1)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 active:scale-95">
+            <i class="fa-solid fa-chevron-left mr-1"></i>前へ
+          </button>
+          <button onclick="moveCard(1)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 active:scale-95">
+            次へ<i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function setCardFilter(filter) {
+      state.cardFilter = filter;
+      state.cardIndex = 0;
+      state.cardFlipped = false;
+      render();
+    }
+
+    function flipCard() {
+      state.cardFlipped = !state.cardFlipped;
+      render();
+    }
+
+    function markCard(memorized) {
+      const list = getFilteredCards();
+      const card = list[state.cardIndex];
+      if (memorized) {
+        if (!state.memorizedCards.includes(card.id)) {
+          state.memorizedCards.push(card.id);
+        }
+        showToast('「覚えた！」に記録しました');
+      } else {
+        state.memorizedCards = state.memorizedCards.filter(id => id !== card.id);
+      }
+      saveProgress();
+      moveCard(1);
+    }
+
+    function moveCard(step) {
+      const list = getFilteredCards();
+      state.cardIndex = (state.cardIndex + step + list.length) % list.length;
+      state.cardFlipped = false;
+      render();
+    }
+
+    // ==========================================
+    // 4. 確認クイズ画面
+    // ==========================================
+    function startQuiz(mode) {
+      state.quizMode = mode;
+      state.quizIndex = 0;
+      state.quizCorrect = 0;
+      state.quizAnswered = false;
+      state.quizSelectedOption = null;
+      state.quizFinished = false;
+
+      if (mode === 'random10') {
+        const shuffled = [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5);
+        state.quizQuestions = shuffled.slice(0, 10);
+        state.quizWrongList = [];
+      } else if (mode === 'all') {
+        state.quizQuestions = [...QUIZ_QUESTIONS];
+        state.quizWrongList = [];
+      } else if (mode === 'review') {
+        state.quizQuestions = [...state.quizWrongList];
+        state.quizWrongList = [];
+      }
+      switchTab('quiz');
+    }
+
+    function answerQuiz(optionIdx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.quizSelectedOption = optionIdx;
+      const q = state.quizQuestions[state.quizIndex];
+      if (optionIdx === q.answer) {
+        state.quizCorrect++;
+      } else {
+        state.quizWrongList.push(q);
+      }
+      render();
+    }
+
+    function nextQuiz() {
+      if (state.quizIndex + 1 >= state.quizQuestions.length) {
+        state.quizFinished = true;
+        const score = Math.round((state.quizCorrect / state.quizQuestions.length) * 100);
+        if (state.quizMode !== 'review' && (state.bestQuizScore === null || score > state.bestQuizScore)) {
+          state.bestQuizScore = score;
+          state.bestQuizCount = state.quizCorrect;
+          state.bestQuizTotal = state.quizQuestions.length;
+          saveProgress();
+        }
+      } else {
+        state.quizIndex++;
+        state.quizAnswered = false;
+        state.quizSelectedOption = null;
+      }
+      render();
+    }
+
+    function renderQuiz() {
+      // まだ開始していない場合のメニュー
+      if (!state.quizQuestions.length && !state.quizFinished) {
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-uq-pinklight text-uq-pink flex items-center justify-center text-3xl">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-slate-900">確認クイズ（4択）</h2>
+              <p class="text-xs text-slate-500 mt-1">提供メモから全${QUIZ_QUESTIONS.length}問を収録。<br>スキマ時間でサクッと実力チェック！</p>
+            </div>
+            <div class="space-y-2.5 pt-2">
+              <button onclick="startQuiz('random10')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-au to-uq-pink text-white font-black text-sm shadow-md active:scale-95 transition-all">
+                ランダム10問に挑戦
+              </button>
+              <button onclick="startQuiz('all')" class="w-full py-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-800 font-black text-sm active:scale-95 transition-all">
+                全${QUIZ_QUESTIONS.length}問モード
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 結果画面
+      if (state.quizFinished) {
+        const total = state.quizQuestions.length;
+        const percent = Math.round((state.quizCorrect / total) * 100);
+        let rankTitle = "もう少し復習しよう！";
+        let rankColor = "text-amber-600";
+        if (percent >= 90) { rankTitle = "接客デビュー目前！完璧です！"; rankColor = "text-emerald-600"; }
+        else if (percent >= 70) { rankTitle = "いい感じ！あと少しでマスター"; rankColor = "text-uq-blue"; }
+
+        return `
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center space-y-4">
+            <p class="text-xs font-bold text-slate-400">結果発表</p>
+            <div>
+              <p class="text-4xl font-black text-slate-900">${state.quizCorrect} <span class="text-lg text-slate-400">/ ${total}</span></p>
+              <p class="text-sm font-black mt-1 ${rankColor}">${rankTitle}（${percent}%）</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2">
+              ${state.quizWrongList.length > 0 ? `
+                <button onclick="startQuiz('review')" class="w-full py-3.5 rounded-2xl bg-red-500 text-white font-black text-sm shadow-md active:scale-95 transition-all">
+                  <i class="fa-solid fa-rotate-left mr-1.5"></i>間違えた${state.quizWrongList.length}問だけ復習する
+                </button>
+              ` : ''}
+              <button onclick="startQuiz('random10')" class="w-full py-3.5 rounded-2xl bg-au text-white font-black text-sm shadow-sm active:scale-95 transition-all">
+                もう一度ランダム10問
+              </button>
+              <button onclick="switchTab('home')" class="w-full py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:scale-95 transition-all">
+                ホームに戻る
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 出題中画面
+      const q = state.quizQuestions[state.quizIndex];
+      const progressPercent = Math.round(((state.quizIndex + 1) / state.quizQuestions.length) * 100);
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let style = "bg-white border-slate-200 text-slate-800 hover:bg-slate-50";
+        let icon = "";
+        if (state.quizAnswered) {
+          if (idx === q.answer) {
+            style = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+            icon = '<i class="fa-solid fa-circle-check text-emerald-500 ml-auto"></i>';
+          } else if (idx === state.quizSelectedOption) {
+            style = "bg-red-50 border-red-400 text-red-900";
+            icon = '<i class="fa-solid fa-circle-xmark text-red-500 ml-auto"></i>';
+          } else {
+            style = "bg-slate-50 border-slate-100 text-slate-400";
+          }
+        }
+        return `
+          <button onclick="answerQuiz(${idx})" ${state.quizAnswered ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-medium flex items-center gap-2.5 transition-all active:scale-[0.98] ${style}">
+            <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-black text-[11px]">${idx + 1}</span>
+            <span class="leading-snug">${opt}</span>
+            ${icon}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+            <span>Q.${state.quizIndex + 1} / ${state.quizQuestions.length}</span>
+            <span>正解: ${state.quizCorrect}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-au to-uq-pink transition-all duration-300" style="width: ${progressPercent}%"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+            <p class="text-sm font-black text-slate-900 leading-relaxed">${q.q}</p>
+          </div>
+
+          <div class="space-y-2">
+            ${optionsHtml}
+          </div>
+
+          ${state.quizAnswered ? `
+            <div class="p-4 rounded-2xl ${state.quizSelectedOption === q.answer ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'} space-y-1.5">
+              <p class="text-xs font-black ${state.quizSelectedOption === q.answer ? 'text-emerald-700' : 'text-red-700'}">
+                ${state.quizSelectedOption === q.answer ? '<i class="fa-solid fa-circle-check mr-1"></i>正解！' : '<i class="fa-solid fa-circle-xmark mr-1"></i>不正解…'}
+              </p>
+              <p class="text-xs text-slate-700 leading-relaxed">${q.exp}</p>
+            </div>
+            <button onclick="nextQuiz()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-black text-sm shadow-md active:scale-95 transition-all">
+              ${state.quizIndex + 1 >= state.quizQuestions.length ? '結果を見る' : '次の問題へ'} <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
